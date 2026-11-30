@@ -2,9 +2,9 @@ from pathlib import Path
 import numpy as np
 from image_processing import convert_image_greyscale
 
-
 def process_raw_image_dataset(path_to_raw_dataset):
-    result = {}
+    x = []
+    y = []
     directory = Path(path_to_raw_dataset)
     for directory_path in directory.iterdir():
         if directory_path.is_file():
@@ -13,10 +13,13 @@ def process_raw_image_dataset(path_to_raw_dataset):
             try:
                 directory_name = directory_path.name
                 converted_images = process_raw_image_directory(directory_path)
-                result[directory_name] = converted_images
+                for converted_image in converted_images:
+                    x.append(converted_image)
+                    y.append(directory_name)
+
             except Exception as ex:
                 print(f"Error processing {directory_path} directory will not be included: {ex}")
-    return result
+    return np.array(x),np.array(y)
 
 
 
@@ -32,5 +35,5 @@ def process_raw_image_directory(path_to_raw_dataset):
                 print(f"Error processing {filepath} this file will not be included: {e}")
         else:
             raise Exception("Input should not contain nested folders")
-    return np.array(out)
+    return np.array(out)/255
 
